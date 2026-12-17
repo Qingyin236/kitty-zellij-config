@@ -1,0 +1,205 @@
+plugins {
+    about location="zellij:about"
+    compact-bar location="zellij:bars" {
+        role "compact-bar"
+    }
+    configuration location="zellij:configuration"
+    context-menu location="zellij:context-menu"
+    filepicker location="zellij:strider" {
+        cwd "/"
+    }
+    plugin-manager location="zellij:plugin-manager"
+    prompt location="zellij:prompt"
+    session-manager location="zellij:session-manager"
+    status-bar location="zellij:bars" {
+        role "status-bar"
+    }
+    strider location="zellij:strider"
+    tab-bar location="zellij:bars" {
+        role "tab-bar"
+    }
+    welcome-screen location="zellij:session-manager" {
+        welcome_screen true
+    }
+}
+
+load_plugins {
+    zellij:bars {
+        role "link"
+    }
+}
+
+web_client {
+    font "monospace"
+}
+
+default_mode "locked"
+default_layout "compact"
+mouse_mode true
+pane_frames false
+on_force_close "detach"
+scroll_buffer_size 50000
+copy_on_select true
+session_serialization true
+support_kitty_keyboard_protocol true
+show_startup_tips false
+show_release_notes false
+show_setup_screen false
+
+// Local tmux prefix: Ctrl+a. Keep Ctrl+g for the native unlock-first modes.
+keybinds preset="unlock-first" unlock="Ctrl g" {
+    locked clear-defaults=true {
+        bind "Ctrl a" { SwitchToMode "tmux"; }
+        bind "Ctrl g" { SwitchToMode "normal"; }
+        bind "Alt 1" { GoToTab 1; SwitchToMode "locked"; }
+        bind "Alt 2" { GoToTab 2; SwitchToMode "locked"; }
+        bind "Alt 3" { GoToTab 3; SwitchToMode "locked"; }
+        bind "Alt 4" { GoToTab 4; SwitchToMode "locked"; }
+        bind "Alt 5" { GoToTab 5; SwitchToMode "locked"; }
+        bind "Alt 6" { GoToTab 6; SwitchToMode "locked"; }
+        bind "Alt 7" { GoToTab 7; SwitchToMode "locked"; }
+        bind "Alt 8" { GoToTab 8; SwitchToMode "locked"; }
+        bind "Alt 9" { GoToTab 9; SwitchToMode "locked"; }
+        // clear-defaults also clears shared bindings in 0.46.1.
+        bind "Alt f" { ToggleFloatingPanes; SwitchToMode "locked"; }
+        bind "Alt m" {
+            Run "top" {
+                floating true
+                close_on_exit true
+                x "10%"
+                y "10%"
+                width "80%"
+                height "80%"
+            };
+            SwitchToMode "locked";
+        }
+    }
+    tmux clear-defaults=true {
+        bind "Esc" "Enter" "q" { SwitchToMode "locked"; }
+        bind "Ctrl a" { Write 1; SwitchToMode "locked"; }
+        bind "Ctrl g" { Write 7; SwitchToMode "locked"; }
+        bind "Alt f" { Write 27 102; SwitchToMode "locked"; }
+        bind "Alt m" {
+            Run "top" {
+                floating true
+                close_on_exit true
+                x "10%"
+                y "10%"
+                width "80%"
+                height "80%"
+            };
+            SwitchToMode "locked";
+        }
+
+        // The local tmux.conf explicitly unbinds % and double quote.
+        bind "|" { NewPane "Right"; SwitchToMode "locked"; }
+        bind "-" { NewPane "Down"; SwitchToMode "locked"; }
+        bind "h" "Left"  { MoveFocus "Left"; SwitchToMode "locked"; }
+        bind "j" "Down"  { MoveFocus "Down"; SwitchToMode "locked"; }
+        bind "k" "Up"    { MoveFocus "Up"; SwitchToMode "locked"; }
+        bind "l" "Right" { MoveFocus "Right"; SwitchToMode "locked"; }
+        bind "H" "Alt Left" "Ctrl Left"    { Resize "Increase Left"; SwitchToMode "locked"; }
+        bind "J" "Alt Down" "Ctrl Down"    { Resize "Increase Down"; SwitchToMode "locked"; }
+        bind "K" "Alt Up" "Ctrl Up"        { Resize "Increase Up"; SwitchToMode "locked"; }
+        bind "L" "Alt Right" "Ctrl Right"  { Resize "Increase Right"; SwitchToMode "locked"; }
+        bind "o" { FocusNextPane; SwitchToMode "locked"; }
+        bind ";" { FocusLastPane; SwitchToMode "locked"; }
+        bind "z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
+        bind "x" { CloseFocus; SwitchToMode "locked"; }
+        bind "!" { BreakPane; SwitchToMode "locked"; }
+        bind "{" { MovePaneBackwards; SwitchToMode "locked"; }
+        bind "}" { MovePane; SwitchToMode "locked"; }
+        bind "Space" { NextSwapLayout; SwitchToMode "locked"; }
+        bind "Alt 1" { ApplyTiledSwapLayout "vertical"; SwitchToMode "locked"; }
+        bind "Alt 2" { ApplyTiledSwapLayout "horizontal"; SwitchToMode "locked"; }
+
+        bind "c" { NewTab; SwitchToMode "locked"; }
+        bind "n" { GoToNextTab; SwitchToMode "locked"; }
+        bind "p" { GoToPreviousTab; SwitchToMode "locked"; }
+        bind "," { SwitchToMode "renametab"; TabNameInput 0; }
+        bind "&" { CloseTab; SwitchToMode "locked"; }
+        bind "[" { SwitchToMode "scroll"; }
+        bind "PageUp" { SwitchToMode "scroll"; PageScrollUp; }
+        bind "d" { SwitchToMode "locked"; Detach; }
+        bind "." "$" { SwitchToMode "renamesession"; SessionNameInput 0; }
+        bind "(" { GoToPreviousSession; SwitchToMode "locked"; }
+        bind ")" { GoToNextSession; SwitchToMode "locked"; }
+        // 1..0 used to move a live window across sessions, not select a tab.
+        bind "s" "w" "W" "f" "'" "1" "2" "3" "4" "5" "6" "7" "8" "9" "0" {
+            LaunchOrFocusPlugin "session-manager" {
+                floating true
+                move_to_focused_tab true
+            };
+            SwitchToMode "locked";
+        }
+        // Let Zsh resolve the user's home directory, independent of the checkout path.
+        bind "Ctrl c" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh new" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 1" "F1" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 1" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 2" "F2" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 2" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 3" "F3" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 3" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 4" "F4" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 4" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 5" "F5" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 5" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 6" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 6" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 7" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 7" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 8" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 8" { background true; }; SwitchToMode "locked"; }
+        bind "Ctrl 9" { Run "zsh" "-fc" "source ~/.config/zellij/session-key.zsh 9" { background true; }; SwitchToMode "locked"; }
+        bind "C" {
+            LaunchOrFocusPlugin "configuration" { floating true; move_to_focused_tab true; };
+            SwitchToMode "locked";
+        }
+        bind "?" "/" {
+            Run "zsh" "-fc" "exec less -i ~/.config/zellij/GUIDE.md" { floating true; close_on_exit true; };
+            SwitchToMode "locked";
+        }
+        bind "r" {
+            Run "zellij" "setup" "--check" { floating true; };
+            SwitchToMode "locked";
+        }
+        bind "t" {
+            Run "watch" "-t" "-n" "1" "date" { floating true; close_on_exit true; };
+            SwitchToMode "locked";
+        }
+    }
+    shared_among "scroll" "search" {
+        bind "q" "Esc" "Ctrl c" { ScrollToBottom; SwitchToMode "locked"; }
+        bind "j" "Down" "Ctrl e" { ScrollDown; }
+        bind "k" "Up" "Ctrl y" { ScrollUp; }
+        bind "u" "Ctrl u" { HalfPageScrollUp; }
+        bind "d" "Ctrl d" { HalfPageScrollDown; }
+        bind "g" "Home" { ScrollToTop; }
+        bind "/" { SwitchToMode "entersearch"; SearchInput 0; }
+        bind "v" { SelectCommandAtScrollPosition; }
+        bind "y" { Copy; ScrollToBottom; SwitchToMode "locked"; }
+    }
+    // ScrollToBottom alone returns to locked. Stay in Vi navigation until q/Esc.
+    scroll {
+        bind "G" "End" { ScrollToBottom; SwitchToMode "scroll"; }
+    }
+    search {
+        bind "G" "End" { ScrollToBottom; SwitchToMode "search"; }
+        bind "N" { Search "up"; }
+    }
+    entersearch {
+        bind "Esc" "Ctrl c" { ScrollToBottom; SwitchToMode "locked"; }
+    }
+    renametab {
+        bind "Esc" "Ctrl c" { UndoRenameTab; SwitchToMode "locked"; }
+    }
+    renamesession {
+        bind "Esc" "Ctrl c" { UndoRenameSession; SwitchToMode "locked"; }
+    }
+    shared_except "locked" "tmux" {
+        bind "Alt f" { ToggleFloatingPanes; SwitchToMode "locked"; }
+        bind "Alt m" {
+            Run "top" {
+                floating true
+                close_on_exit true
+                x "10%"
+                y "10%"
+                width "80%"
+                height "80%"
+            };
+            SwitchToMode "locked";
+        }
+    }
+}

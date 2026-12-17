@@ -1,0 +1,19 @@
+# Shell 补全和本机状态
+_zellij
+*.zwc
+.zcompdump*
+.zshrc
+.zsh_history
+.zhistory
+.env
+.env.*
+*.local
+*.local.*
+*.log
+*.swp
+*~
+*.bak
+backup*/
+.cache/
+sessions/
+.DS_Store
