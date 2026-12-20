@@ -36,9 +36,12 @@ web_client {
 default_mode "locked"
 default_layout "compact"
 mouse_mode true
-pane_frames false
+pane_frames true
+pane_frame_style "titles"
+theme "catppuccin-mocha"
 on_force_close "detach"
 scroll_buffer_size 50000
+scrollback_editor "nvim"
 copy_on_select true
 session_serialization true
 support_kitty_keyboard_protocol true
@@ -60,17 +63,20 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
         bind "Alt 7" { GoToTab 7; SwitchToMode "locked"; }
         bind "Alt 8" { GoToTab 8; SwitchToMode "locked"; }
         bind "Alt 9" { GoToTab 9; SwitchToMode "locked"; }
+        bind "Alt h" { MoveFocus "Left"; }
+        bind "Alt j" { MoveFocus "Down"; }
+        bind "Alt k" { MoveFocus "Up"; }
+        bind "Alt l" { MoveFocus "Right"; }
+        bind "Alt Shift h" { Resize "Increase Left"; }
+        bind "Alt Shift j" { Resize "Increase Down"; }
+        bind "Alt Shift k" { Resize "Increase Up"; }
+        bind "Alt Shift l" { Resize "Increase Right"; }
+        bind "Alt z" { ToggleFocusFullscreen; }
+        bind "Alt n" { NewTab; }
         // clear-defaults also clears shared bindings in 0.46.1.
         bind "Alt f" { ToggleFloatingPanes; SwitchToMode "locked"; }
         bind "Alt m" {
-            Run "top" {
-                floating true
-                close_on_exit true
-                x "10%"
-                y "10%"
-                width "80%"
-                height "80%"
-            };
+            Run "zsh" "-fc" "source ~/.config/zellij/pane-action.zsh monitor" { background true; };
             SwitchToMode "locked";
         }
     }
@@ -79,15 +85,22 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
         bind "Ctrl a" { Write 1; SwitchToMode "locked"; }
         bind "Ctrl g" { Write 7; SwitchToMode "locked"; }
         bind "Alt f" { Write 27 102; SwitchToMode "locked"; }
+        bind "Alt h" { Write 27 104; SwitchToMode "locked"; }
+        bind "Alt j" { Write 27 106; SwitchToMode "locked"; }
+        bind "Alt k" { Write 27 107; SwitchToMode "locked"; }
+        bind "Alt l" { Write 27 108; SwitchToMode "locked"; }
+        bind "Alt n" { Write 27 110; SwitchToMode "locked"; }
+        bind "Alt z" { Write 27 122; SwitchToMode "locked"; }
         bind "Alt m" {
-            Run "top" {
-                floating true
-                close_on_exit true
-                x "10%"
-                y "10%"
-                width "80%"
-                height "80%"
-            };
+            Run "zsh" "-fc" "source ~/.config/zellij/pane-action.zsh monitor" { background true; };
+            SwitchToMode "locked";
+        }
+        bind "Tab" { ToggleTab; SwitchToMode "locked"; }
+        bind "a" { ToggleSession; SwitchToMode "locked"; }
+        bind "e" { EditScrollback; SwitchToMode "locked"; }
+        bind "b" { TogglePaneFrames; SwitchToMode "locked"; }
+        bind "g" {
+            Run "lazygit" { floating true; close_on_exit true; width "90%"; height "90%"; x "5%"; y "5%"; };
             SwitchToMode "locked";
         }
 
@@ -105,7 +118,10 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
         bind "o" { FocusNextPane; SwitchToMode "locked"; }
         bind ";" { FocusLastPane; SwitchToMode "locked"; }
         bind "z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
-        bind "x" { CloseFocus; SwitchToMode "locked"; }
+        bind "x" {
+            Run "zsh" "-fc" "source ~/.config/zellij/pane-action.zsh pane" { background true; };
+            SwitchToMode "locked";
+        }
         bind "!" { BreakPane; SwitchToMode "locked"; }
         bind "{" { MovePaneBackwards; SwitchToMode "locked"; }
         bind "}" { MovePane; SwitchToMode "locked"; }
@@ -117,7 +133,10 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
         bind "n" { GoToNextTab; SwitchToMode "locked"; }
         bind "p" { GoToPreviousTab; SwitchToMode "locked"; }
         bind "," { SwitchToMode "renametab"; TabNameInput 0; }
-        bind "&" { CloseTab; SwitchToMode "locked"; }
+        bind "&" {
+            Run "zsh" "-fc" "source ~/.config/zellij/pane-action.zsh tab" { background true; };
+            SwitchToMode "locked";
+        }
         bind "[" { SwitchToMode "scroll"; }
         bind "PageUp" { SwitchToMode "scroll"; PageScrollUp; }
         bind "d" { SwitchToMode "locked"; Detach; }
@@ -191,14 +210,7 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
     shared_except "locked" "tmux" {
         bind "Alt f" { ToggleFloatingPanes; SwitchToMode "locked"; }
         bind "Alt m" {
-            Run "top" {
-                floating true
-                close_on_exit true
-                x "10%"
-                y "10%"
-                width "80%"
-                height "80%"
-            };
+            Run "zsh" "-fc" "source ~/.config/zellij/pane-action.zsh monitor" { background true; };
             SwitchToMode "locked";
         }
     }

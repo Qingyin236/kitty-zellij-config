@@ -1,0 +1,22 @@
+layout {
+    new_tab_template {
+        pane
+        pane size=1 borderless=true {
+            plugin location="compact-bar"
+        }
+    }
+    tab name="ai" focus=true {
+        pane split_direction="vertical" {
+            pane split_direction="horizontal" size="55%" {
+                pane name="editor" size="70%" command="nvim" {
+                    args "."
+                }
+                pane name="shell" size="30%"
+            }
+            pane name="OpenCode" size="45%" focus=true command="opencode"
+        }
+        pane size=1 borderless=true {
+            plugin location="compact-bar"
+        }
+    }
+}

@@ -10,7 +10,8 @@ while IFS= read -r line; do
     index=${session%%-*}
     numbered[$index]=${numbered[$index]:-$session}
   fi
-  [[ $line == *' [EXITED'* ]] || active+=("$session")
+  # Retain exited names above to avoid reusing their numbers during creation.
+  [[ $line == *'] (EXITED'* || $line == *'] [EXITED'* ]] || active+=("$session")
 done < <(zellij list-sessions --no-formatting)
 
 if [[ $1 == new ]]; then

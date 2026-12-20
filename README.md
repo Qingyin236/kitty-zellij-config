@@ -1,37 +1,30 @@
 # Kitty + Zellij 开发工作区
 
-一套在 Ubuntu / Wayland 上使用的终端配置。保留 tmux 风格的 `Ctrl+a` 前缀，默认锁定，日常输入直接交给 Zsh 和 Neovim。进入项目目录执行 `zdev`，左侧打开 `nvim .`，右侧是两个终端；`Alt+m` 打开 `top`，`Alt+f` 隐藏或显示浮窗。
+Ubuntu / Wayland 下的项目工作区。**一个项目一个 Zellij 会话**。`zp` 搜索项目，首次打开一个普通终端，再次进入恢复原工作区。保留 tmux 风格的 `Ctrl+a` 前缀，默认锁定。
 
-**[中文使用说明与完整快捷键对照](GUIDE.md)** · 安装后按 `Ctrl+a`、`?` 可在 Zellij 内阅读。
+**[中文使用说明](GUIDE.md)** · [第一次分屏](GUIDE.md#第一次使用分屏切换离开再回来) · [Kitty 快捷键](GUIDE.md#kitty-常用操作) · [Zellij 快捷键](GUIDE.md#zellij-日常快捷键) · [AI 布局](GUIDE.md#使用-ai-布局)
 
-```text
-┌─────────────────────────┬──────────────┐
-│                         │ shell        │
-│ editor · nvim .         │ 编译 / 运行  │
-│                         ├──────────────┤
-│                         │ aux · 日志   │
-├─────────────────────────┴──────────────┤
-│ compact-bar                            │
-└────────────────────────────────────────┘
-```
+安装后在 Zellij 里按 `Ctrl+a`，松开再按 `?`，即可打开说明。输入 `/关键词` 后按 `Enter` 搜索，按 `q` 关闭。
 
 ## 按需选用
 
 | 文件 | 用途 |
 | --- | --- |
 | [zellij/config.kdl](zellij/config.kdl) | `unlock-first` 预设、tmux 键位、OSC 52 复制、5 万行回滚和会话持久化 |
-| [zellij/layouts/dev.kdl](zellij/layouts/dev.kdl) | 65:35 分栏、底部紧凑栏、隐藏且暂停的监控窗格 |
+| [zellij/layouts/ai.kdl](zellij/layouts/ai.kdl) | 可选的 AI 布局：Neovim + Shell + OpenCode |
+| [zellij/workspace.zsh](zellij/workspace.zsh) | 解析项目根目录、选择项目、复用会话和自动恢复 |
+| [zellij/pane-action.zsh](zellij/pane-action.zsh) | 关闭确认、复用监控浮窗 |
 | [zellij/session-key.zsh](zellij/session-key.zsh) | 按序号切换或新建会话，优先匹配 `N-名称` |
-| [zsh/zellij.zsh](zsh/zellij.zsh) | `zdev`、补全、Kitty Shell 集成与本地交互终端自启 |
+| [zsh/zellij.zsh](zsh/zellij.zsh) | `zai` / `zp`、补全和 Kitty Shell 集成 |
 | [kitty/](kitty/) | 可选，Catppuccin Mocha 配色、背景图、光标和剪贴板设置 |
 
-验证版本：Zellij **0.46.1**、Kitty **0.45.0**。需要 Zsh，开发布局使用 Neovim；监控、时钟和帮助分别调用 `top`、`watch` 和 `less`。Kitty 字体为 JetBrainsMono Nerd Font Mono，可自行替换。Zellij 可以从 [官方 Releases](https://github.com/zellij-org/zellij/releases) 获取，请确保命令已在 `PATH` 中。
+验证版本：Zellij **0.46.1**、Kitty **0.45.0**。使用 Zsh、Git、GNU coreutils 和 `jq`。项目选择器用 `fzf`，AI 布局用 `nvim` 和 `opencode`，编辑回滚用 `nvim`，Git 浮窗用 `lazygit`；监控、时钟和帮助分别调用 `top`、`watch` 和 `less`。Kitty 字体为 JetBrainsMono Nerd Font Mono。
 
 ## 安装
 
 以下命令从仓库根目录执行，使用标准路径 `~/.config/zellij`。只想阅读或审计文件时无需安装。
 
-### 1. 备份和复制
+### 1. 备份并链接仓库
 
 已有配置会备份到独立目录。记下输出的备份路径，回滚时需要它。
 
@@ -48,29 +41,29 @@
   done
   dest="$HOME/.config/zellij"
   mkdir -p "$dest/layouts"
-  cp zellij/layouts/dev.kdl "$dest/layouts/"
-  cp zellij/session-key.zsh zsh/zellij.zsh GUIDE.md "$dest/"
-  cp zellij/config.kdl "$dest/"
+  ln -sfn "$PWD"/zellij/layouts/*.kdl "$dest/layouts/"
+  ln -sfn "$PWD"/zellij/*.zsh "$PWD/zsh/zellij.zsh" "$PWD/GUIDE.md" "$dest/"
+  ln -sfn "$PWD/zellij/config.kdl" "$dest/config.kdl"
   zellij setup --check
 )
 ```
 
-使用其他终端或保留已有 Kitty 外观时，跳过以下可选步骤。启用仓库的 Kitty 配置会隐藏 Kitty 自身的标签栏，并关闭关窗确认。
+链接后直接修改仓库即可，移动仓库后需重新链接。可选：启用 Kitty 配置，隐藏 Kitty 自身的标签栏，运行前台程序时关闭系统窗口需确认。
 
 ```bash
 mkdir -p "$HOME/.config/kitty"
-cp kitty/catppuccin-mocha.conf kitty/background.jpg kitty/kitty.conf "$HOME/.config/kitty/"
+ln -sfn "$PWD"/kitty/{catppuccin-mocha.conf,background.jpg,kitty.conf} "$HOME/.config/kitty/"
 ```
 
 ### 2. 启用 Zsh 集成
 
-在 `~/.zshrc` 的补全初始化（`compinit` 或 Zim 等框架）之后加入这一行。若已有同样的内联自启和 `zdev` 函数，先检查现有配置，避免重复加载。
+在 `~/.zshrc` 的补全初始化（`compinit` 或 Zim 等框架）之后加入这一行。若已有其他 Zellij 自启命令，请先移除。
 
 ```zsh
 source "$HOME/.config/zellij/zellij.zsh"
 ```
 
-仅在本地 Kitty 的交互式 Zsh 中自动启动。已有 Zellij / tmux、SSH、常见 IDE 终端、非交互命令会跳过自启。若希望手动启动，可从 `zsh/zellij.zsh` 中单独取用 `zdev` 函数。
+打开 Kitty 后停在普通 Zsh 提示符。需要分屏时输入 `zellij` 启动新会话，或直接用 `zp`、`zai` 进入项目工作区。按 `Ctrl+a → d` 分离后回到原来的 Zsh。
 
 可选：生成当前版本的 Zsh 补全。只保留补全定义，不加载生成器附带的快捷函数。升级 Zellij 后可重新生成。
 
@@ -80,22 +73,24 @@ zellij setup --generate-completion zsh | sed '/^function zr ()/,$d' > "$HOME/.co
 
 ### 3. 使用与验证
 
-新开 Kitty 窗口，进入一个项目目录：
+新开 Kitty 窗口，选择一个项目：
 
 ```zsh
-type zdev
-zdev
+type zp
+zp
 ```
 
-在已有会话里，`zdev` 新建以目录名命名的开发标签页；在会话外，它创建或连接同名会话。`zdev firmware` 可指定名字，不会改变工作目录。无需 Zsh 集成也能直接运行 `zellij --new-session-with-layout dev`。
+`zp` 在 `~/projects` 中选择项目。可在加载脚本之前 `export ZELLIJ_PROJECTS_DIR="$HOME/src"`。首次创建时，`zp --ai` 为所选项目、`zai` 为当前项目使用 OpenCode 布局。
 
 | 按键 | 用途 |
 | --- | --- |
 | `Ctrl+a`，再按 `\|` 或 `-` | 向右或向下分屏 |
 | `Ctrl+a`，再按 `h/j/k/l` | 移动焦点，完成后自动锁定 |
 | `Alt+1…9` | 直达标签页 |
+| `Alt+h/j/k/l`、`Alt+z` | 移动焦点、切换全屏 |
+| `Ctrl+a`，再按 `a` / `Tab` | 返回上一个会话 / 标签页 |
 | `Ctrl+a`，再按 `s` / `d` | 打开会话管理器 / 分离并保活 |
-| `Ctrl+a`，再按 `&` | 直接关闭整个标签页，先保存文件 |
+| `Ctrl+a`，再按 `&` / `x` | 确认关闭整个标签页 / 窗格，默认取消 |
 | `Ctrl+a` 连按两次 | 向应用发送原始 `Ctrl+a` |
 | `Ctrl+g` | 进入 Zellij 原生模式 |
 
