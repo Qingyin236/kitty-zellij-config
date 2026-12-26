@@ -1,0 +1,110 @@
+palette = "dragon"
+add_newline = false
+scan_timeout = 30
+command_timeout = 500
+format = """
+[](fg:badge)[  ](fg:base bg:badge)[](fg:badge bg:path_bg)\
+$directory\
+($git_branch$git_status$git_state[](fg:panel))\
+$username$hostname$python$nodejs$rust$golang$lua$c$cpp\
+$cmd_duration$status$line_break$character"""
+
+[palettes.dragon]
+base = "#181616"
+panel = "#282727"
+badge = "#c4b28a"
+path_bg = "#8a9a7b"
+changes = "#c4746e"
+blue = "#8ba4b0"
+cyan = "#8ea4a2"
+green = "#8a9a7b"
+red = "#c4746e"
+gold = "#c4b28a"
+
+[palettes.night]
+base = "#1a1b26"
+panel = "#24283b"
+blue = "#7aa2f7"
+badge = "#bb9af7"
+path_bg = "#7aa2f7"
+changes = "#e0af68"
+cyan = "#7dcfff"
+green = "#9ece6a"
+red = "#f7768e"
+gold = "#e0af68"
+
+[palettes.mocha]
+base = "#1e1e2e"
+panel = "#313244"
+blue = "#89b4fa"
+badge = "#cba6f7"
+path_bg = "#89b4fa"
+changes = "#f9e2af"
+cyan = "#89dceb"
+green = "#a6e3a1"
+red = "#f38ba8"
+gold = "#f9e2af"
+
+[directory]
+format = "[ $path$read_only ]($style)[](fg:path_bg)"
+repo_root_format = "[ $repo_root]($repo_root_style)[$path$read_only ](fg:base bg:path_bg)[](fg:path_bg bg:panel)"
+repo_root_style = "bold fg:base bg:path_bg"
+read_only_style = "bold fg:base bg:path_bg"
+style = "bold fg:base bg:path_bg"
+truncate_to_repo = true
+truncation_length = 3
+truncation_symbol = "…/"
+read_only = " "
+
+[git_branch]
+# Nerd Fonts: nf-fa-code_fork (U+F126), one cell in Maple Mono NF CN.
+symbol = ""
+format = "[ $symbol ](fg:cyan bg:panel)[$branch ]($style)"
+style = "fg:badge bg:panel"
+truncation_length = 18
+
+[git_status]
+format = '[($all_status$ahead_behind)]($style)'
+style = "fg:changes bg:panel"
+conflicted = "≠${count} "
+modified = "!${count} "
+staged = "+${count} "
+untracked = "?${count} "
+deleted = "×${count} "
+ahead = "↑${count} "
+behind = "↓${count} "
+
+[git_state]
+format = "[ $state ](fg:red bg:panel)"
+
+[username]
+format = "[ $user](badge)"
+[hostname]
+format = "[@$hostname](badge)"
+
+[python]
+format = '[(  $version)( $virtualenv)](cyan)'
+[nodejs]
+format = '[(  $version)](green)'
+[rust]
+format = '[(  $version)](gold)'
+[golang]
+format = '[(  $version)](cyan)'
+[lua]
+format = '[(  $version)](blue)'
+[c]
+format = '[(  $version)](blue)'
+[cpp]
+disabled = false
+format = '[(  $version)](blue)'
+
+[cmd_duration]
+min_time = 2000
+format = '[  $duration](gold)'
+[status]
+disabled = false
+format = '[ ✗ $status](red)'
+[character]
+success_symbol = '[❯](bold green)'
+error_symbol = '[❯](bold red)'
+vimcmd_symbol = '[❮](bold badge)'

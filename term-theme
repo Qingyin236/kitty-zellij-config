@@ -1,0 +1,83 @@
+#!/usr/bin/env python3
+"""Switch the shared checkout without replacing its links in ~/.config."""
+import argparse
+import json
+import os
+import re
+import tempfile
+import tomllib
+from pathlib import Path
+
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("theme", choices=("dragon", "night", "mocha"))
+choice = parser.parse_args().theme
+root = Path(__file__).resolve().parent
+kitty = root / "kitty/kitty.conf"
+zellij = root / "zellij/config.kdl"
+starship = root / "starship.toml"
+original = {p: p.read_text() for p in (kitty, zellij, starship)}
+palettes = tomllib.loads(original[starship])["palettes"]
+colors = dict(palettes[choice])
+colors.update(focus=colors["path_bg"], accent=colors["badge"],
+              status=colors["panel"], notice=colors["gold"])
+background = f"background-{choice}.png"
+if not (kitty.parent / background).is_file():
+    parser.error(f"缺少 {background}，请运行 python3 kitty/shade.py --theme {choice}")
+if choice == "dragon":
+    include, theme = "kanagawa-dragon", "workspace-dragon"
+    selection, client = "#41463d", "kanagawa-dragon"
+    colors.update(text="#c5c9c5", dim="#a6a69c", active="#282727",
+                  status="#121212", notice="#b6927b", cyan="#8ba4b0")
+elif choice == "night":
+    include, theme = "tokyo-night", "workspace-night"
+    selection, client = "#384c79", "tokyonight"
+    colors.update(text="#c0caf5", dim="#a9b1d6", active="#30385a")
+else:
+    include, theme = "catppuccin-mocha", "catppuccin-mocha"
+    selection, client = "#45475a", "catppuccin"
+    colors.update(text="#cdd6f4", dim="#bac2de", active="#39354f")
+
+
+def replace(text, key, value):
+    result, count = re.subn(rf"^{key} .+$", f"{key} {value}", text, flags=re.M)
+    if count != 1:
+        parser.error(f"expected one {key} setting, found {count}")
+    return result
+
+
+k = replace(original[kitty], "include", include + ".conf")
+k = replace(k, "background_image", background)
+k = replace(k, "background_tint", "0.0")
+k = replace(k, "background_opacity", "1.0")
+z = replace(original[zellij], "theme", f'"{theme}"')
+z = re.sub(r'^( +color_(\w+) )"#[0-9a-fA-F]{6}"$', lambda m: f'{m[1]}"{colors[m[2]]}"', z, flags=re.M)
+s = replace(original[starship], "palette", f'= "{choice}"')
+updates = {kitty: k, zellij: z, starship: s}
+git_ui = root / "lazygit/config.yml"
+if git_ui.is_file():
+    g = replace(git_ui.read_text(), "    selectedLineBgColor:", f"['{selection}']")
+    updates[git_ui] = replace(g, "    inactiveViewSelectedLineBgColor:", f"['{colors['panel']}']")
+
+# Opt in only by linking this checkout's custom theme. Never replace a user's CLI link.
+config = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
+link = config / "opencode/themes/kanagawa-dragon.json"
+if link.is_symlink() and link.resolve() == root / "opencode/kanagawa-dragon.json":
+    cli = (config / "opencode/cli.json").resolve()
+    prefs = json.loads(cli.read_text()) if cli.exists() else {"$schema": "https://opencode.ai/v2/cli.json"}
+    prefs.setdefault("theme", {}).update(name=client, mode="dark")
+    updates[cli] = json.dumps(prefs, ensure_ascii=False, indent=2) + "\n"
+
+for path, text in updates.items():
+    if path.exists() and path.read_text() == text:
+        continue
+    with tempfile.NamedTemporaryFile(dir=path.parent, mode="w", delete=False) as f:
+        temp = Path(f.name)
+        f.write(text)
+    try:
+        if path.exists():
+            temp.chmod(path.stat().st_mode & 0o777)
+        temp.replace(path)
+    finally:
+        temp.unlink(missing_ok=True)
+print(f"{choice}：{background}。Kitty 按 Ctrl+Shift+F5 重载或新开窗口；"
+      "新建 Zellij 会话、重开开发工具查看完整配色。旧会话保留原布局。")

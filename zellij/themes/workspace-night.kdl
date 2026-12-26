@@ -1,0 +1,67 @@
+themes {
+    workspace-night {
+        text_unselected {
+            base "#c0caf5"; background "#24283b"
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        text_selected {
+            base "#c0caf5"; background "#384c79"
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        ribbon_selected {
+            base "#1a1b26"; background "#7aa2f7"
+            emphasis_0 "#441737"; emphasis_1 "#132244"; emphasis_2 "#24283b"; emphasis_3 "#31214c"
+        }
+        ribbon_unselected {
+            base "#a9b1d6"; background "#24283b"
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        table_title {
+            base "#7dcfff"; background "#24283b"
+            emphasis_0 "#e0af68"; emphasis_1 "#7aa2f7"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        table_cell_selected {
+            base "#c0caf5"; background "#384c79"
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        table_cell_unselected {
+            base "#c0caf5"; background "#24283b"
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        list_selected {
+            base "#c0caf5"; background "#384c79"
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        list_unselected {
+            base "#c0caf5"; background "#24283b"
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        frame_unselected {
+            // In titles mode this also colors the text of inactive pane names.
+            base "#929dc7"; background 0
+            emphasis_0 "#a9b1d6"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        frame_selected {
+            base "#7aa2f7"; background 0
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#bb9af7"
+        }
+        frame_highlight {
+            base "#bb9af7"; background 0
+            emphasis_0 "#e0af68"; emphasis_1 "#7dcfff"; emphasis_2 "#9ece6a"; emphasis_3 "#c0caf5"
+        }
+        exit_code_success {
+            base "#9ece6a"; background 0
+            emphasis_0 "#7dcfff"; emphasis_1 "#24283b"; emphasis_2 "#bb9af7"; emphasis_3 "#7aa2f7"
+        }
+        exit_code_error {
+            base "#f7768e"; background 0
+            emphasis_0 "#e0af68"; emphasis_1 "#24283b"; emphasis_2 "#bb9af7"; emphasis_3 "#7dcfff"
+        }
+        terminal_colors {
+            black "#15161e"; red "#f7768e"; green "#9ece6a"; yellow "#e0af68"
+            blue "#7aa2f7"; magenta "#bb9af7"; cyan "#7dcfff"; white "#a9b1d6"
+            bright_black "#929dc7"; bright_red "#ff899d"; bright_green "#b9ea87"; bright_yellow "#faba4a"
+            bright_blue "#95b6ff"; bright_magenta "#cfacff"; bright_cyan "#a4daff"; bright_white "#c0caf5"
+        }
+    }
+}

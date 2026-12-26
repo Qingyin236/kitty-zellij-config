@@ -1,0 +1,5 @@
+// Show the full permission request before opening the one-line bars.
+layout {
+    pane size="60%" focus=true { plugin location="workspace-tabs"; }
+    pane
+}

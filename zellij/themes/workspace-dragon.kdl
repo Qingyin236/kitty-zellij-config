@@ -1,0 +1,66 @@
+themes {
+    workspace-dragon {
+        text_unselected {
+            base "#c5c9c5"; background "#282727"
+            emphasis_0 "#c4b28a"; emphasis_1 "#8ba4b0"; emphasis_2 "#8a9a7b"; emphasis_3 "#b6927b"
+        }
+        text_selected {
+            base "#e6e3d7"; background "#41463d"
+            emphasis_0 "#d8c39c"; emphasis_1 "#a1b9c5"; emphasis_2 "#a2b590"; emphasis_3 "#d58b84"
+        }
+        ribbon_selected {
+            base "#181616"; background "#8a9a7b"
+            emphasis_0 "#281919"; emphasis_1 "#121212"; emphasis_2 "#21261d"; emphasis_3 "#282727"
+        }
+        ribbon_unselected {
+            base "#a6a69c"; background "#282727"
+            emphasis_0 "#c4b28a"; emphasis_1 "#8ba4b0"; emphasis_2 "#8a9a7b"; emphasis_3 "#b6927b"
+        }
+        table_title {
+            base "#c4b28a"; background "#121212"
+            emphasis_0 "#a6a69c"; emphasis_1 "#8ba4b0"; emphasis_2 "#8a9a7b"; emphasis_3 "#b6927b"
+        }
+        table_cell_selected {
+            base "#e6e3d7"; background "#41463d"
+            emphasis_0 "#d8c39c"; emphasis_1 "#a1b9c5"; emphasis_2 "#a2b590"; emphasis_3 "#d58b84"
+        }
+        table_cell_unselected {
+            base "#c5c9c5"; background "#282727"
+            emphasis_0 "#c4b28a"; emphasis_1 "#8ba4b0"; emphasis_2 "#8a9a7b"; emphasis_3 "#b6927b"
+        }
+        list_selected {
+            base "#e6e3d7"; background "#41463d"
+            emphasis_0 "#d8c39c"; emphasis_1 "#a1b9c5"; emphasis_2 "#a2b590"; emphasis_3 "#d58b84"
+        }
+        list_unselected {
+            base "#c5c9c5"; background "#282727"
+            emphasis_0 "#c4b28a"; emphasis_1 "#8ba4b0"; emphasis_2 "#8a9a7b"; emphasis_3 "#b6927b"
+        }
+        frame_unselected {
+            base "#a6a69c"; background 0
+            emphasis_0 "#a6a69c"; emphasis_1 "#8ba4b0"; emphasis_2 "#8a9a7b"; emphasis_3 "#c4b28a"
+        }
+        frame_selected {
+            base "#8a9a7b"; background 0
+            emphasis_0 "#c4b28a"; emphasis_1 "#8ba4b0"; emphasis_2 "#8ea4a2"; emphasis_3 "#c5c9c5"
+        }
+        frame_highlight {
+            base "#c4b28a"; background 0
+            emphasis_0 "#a6a69c"; emphasis_1 "#8ba4b0"; emphasis_2 "#8a9a7b"; emphasis_3 "#c5c9c5"
+        }
+        exit_code_success {
+            base "#8a9a7b"; background 0
+            emphasis_0 "#8ba4b0"; emphasis_1 "#282727"; emphasis_2 "#c4b28a"; emphasis_3 "#a6a69c"
+        }
+        exit_code_error {
+            base "#c4746e"; background 0
+            emphasis_0 "#c4b28a"; emphasis_1 "#282727"; emphasis_2 "#a6a69c"; emphasis_3 "#8ba4b0"
+        }
+        terminal_colors {
+            black "#121212"; red "#c4746e"; green "#8a9a7b"; yellow "#c4b28a"
+            blue "#8ba4b0"; magenta "#a292a3"; cyan "#8ea4a2"; white "#c5c9c5"
+            bright_black "#868b83"; bright_red "#d58b84"; bright_green "#a2b590"; bright_yellow "#d8c39c"
+            bright_blue "#a1b9c5"; bright_magenta "#b8a4b6"; bright_cyan "#a6bdb9"; bright_white "#e6e3d7"
+        }
+    }
+}

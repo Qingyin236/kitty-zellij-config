@@ -1,53 +1,90 @@
-plugins {
-    about location="zellij:about"
-    compact-bar location="zellij:bars" {
-        role "compact-bar"
-    }
-    configuration location="zellij:configuration"
-    context-menu location="zellij:context-menu"
-    filepicker location="zellij:strider" {
-        cwd "/"
-    }
-    plugin-manager location="zellij:plugin-manager"
-    prompt location="zellij:prompt"
-    session-manager location="zellij:session-manager"
-    status-bar location="zellij:bars" {
-        role "status-bar"
-    }
-    strider location="zellij:strider"
-    tab-bar location="zellij:bars" {
-        role "tab-bar"
-    }
-    welcome-screen location="zellij:session-manager" {
-        welcome_screen true
-    }
-}
-
-load_plugins {
-    zellij:bars {
-        role "link"
-    }
-}
-
-web_client {
-    font "monospace"
-}
-
 default_mode "locked"
 default_layout "compact"
 mouse_mode true
 pane_frames true
+// Zellij hides the title for a lone tiled pane. Keep manual frame cycling available.
 pane_frame_style "titles"
-theme "catppuccin-mocha"
+ui {
+    pane_frames {
+        hide_session_name true
+        rounded_corners true
+    }
+}
+theme "workspace-dragon"
 on_force_close "detach"
 scroll_buffer_size 50000
 scrollback_editor "nvim"
 copy_on_select true
 session_serialization true
+serialize_pane_viewport true
+scrollback_lines_to_serialize 1000
 support_kitty_keyboard_protocol true
 show_startup_tips false
 show_release_notes false
 show_setup_screen false
+
+// Local, pinned zjstatus. No command widgets or automatic permission grants.
+plugins {
+    workspace-tabs location="file:~/.config/zellij/plugins/zjstatus.wasm" {
+        pane_frame_style "titles"
+        color_base "#181616"
+        color_panel "#282727"
+        color_active "#282727"
+        color_dim "#a6a69c"
+        color_focus "#8a9a7b"
+        color_accent "#c4b28a"
+        format_right "{tabs}"
+        format_space ""
+        format_hide_on_overlength "true"
+        format_precedence "lrc"
+        tab_display_count "5"
+        tab_truncate_start_format "#[fg=$dim] ‹{count} "
+        tab_truncate_end_format "#[fg=$dim] {count}› "
+        tab_separator " "
+        tab_normal "#[fg=$panel]#[fg=$dim,bg=$panel]{index}{bell_indicator}#[fg=$panel]"
+        tab_active "#[fg=$focus]#[fg=$base,bg=$focus,bold] {index} #[fg=$focus,bg=$active]#[fg=$accent,bg=$active,bold] {name}{bell_indicator} #[fg=$active]"
+        tab_normal_bell "#[fg=$accent]#[fg=$base,bg=$accent,bold]{index}•#[fg=$accent]"
+        tab_bell_indicator "•"
+        tab_rename "#[fg=$base,bg=$accent,bold] {index}  {name}  "
+    }
+    workspace-status location="file:~/.config/zellij/plugins/zjstatus.wasm" {
+        pane_frame_style "titles"
+        color_base "#181616"
+        color_status "#121212"
+        color_active "#282727"
+        color_text "#c5c9c5"
+        color_focus "#8a9a7b"
+        color_accent "#c4b28a"
+        color_cyan "#8ba4b0"
+        color_notice "#b6927b"
+        format_left "{mode}{tabs}"
+        format_right "#[fg=$status]#[fg=$accent,bg=$status] 󰒋  #[fg=$text,bg=$status]{session} {datetime}"
+        format_space ""
+        format_hide_on_overlength "true"
+        format_precedence "lcr"
+        mode_normal "#[fg=$focus]#[fg=$base,bg=$focus,bold] NORMAL #[fg=$focus]"
+        mode_locked "#[fg=$accent]#[fg=$base,bg=$accent,bold] LOCKED #[fg=$accent]"
+        mode_tmux "#[fg=$notice]#[fg=$base,bg=$notice,bold] TMUX #[fg=$notice]"
+        mode_pane "#[fg=$cyan]#[fg=$base,bg=$cyan,bold] PANE #[fg=$cyan]"
+        mode_tab "#[fg=$cyan]#[fg=$base,bg=$cyan,bold] TAB #[fg=$cyan]"
+        mode_scroll "#[fg=$cyan]#[fg=$base,bg=$cyan,bold] SCROLL #[fg=$cyan]"
+        mode_search "#[fg=$notice]#[fg=$base,bg=$notice,bold] SEARCH #[fg=$notice]"
+        mode_enter_search "#[fg=$notice]#[fg=$base,bg=$notice,bold] FIND #[fg=$notice]"
+        mode_session "#[fg=$focus]#[fg=$base,bg=$focus,bold] SESSION #[fg=$focus]"
+        mode_resize "#[fg=$cyan]#[fg=$base,bg=$cyan,bold] RESIZE #[fg=$cyan]"
+        mode_move "#[fg=$cyan]#[fg=$base,bg=$cyan,bold] MOVE #[fg=$cyan]"
+        mode_rename_tab "#[fg=$notice]#[fg=$base,bg=$notice,bold] RENAME #[fg=$notice]"
+        mode_rename_pane "#[fg=$notice]#[fg=$base,bg=$notice,bold] RENAME #[fg=$notice]"
+        mode_prompt "#[fg=$notice]#[fg=$base,bg=$notice,bold] PROMPT #[fg=$notice]"
+        tab_active "#[fg=$cyan,bold]{fullscreen_indicator}{floating_indicator}{sync_indicator}"
+        tab_fullscreen_indicator "  FULL"
+        tab_floating_indicator "  FLOAT"
+        tab_sync_indicator "  SYNC"
+        datetime "#[fg=$status,bg=$active]#[fg=$cyan,bg=$active]   {format} #[fg=$active]"
+        datetime_format "%H:%M"
+        datetime_timezone "Asia/Shanghai"
+    }
+}
 
 // Local tmux prefix: Ctrl+a. Keep Ctrl+g for the native unlock-first modes.
 keybinds preset="unlock-first" unlock="Ctrl g" {
@@ -71,8 +108,9 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
         bind "Alt Shift j" { Resize "Increase Down"; }
         bind "Alt Shift k" { Resize "Increase Up"; }
         bind "Alt Shift l" { Resize "Increase Right"; }
-        bind "Alt z" { ToggleFocusFullscreen; }
-        bind "Alt n" { NewTab; }
+        // Zoom without pane titles or bars; Ctrl+g → p → f keeps the UI.
+        bind "Alt z" { ToggleFocusNoUiFullscreen; }
+        bind "Alt n" { NewTab { layout "compact"; }; }
         // clear-defaults also clears shared bindings in 0.46.1.
         bind "Alt f" { ToggleFloatingPanes; SwitchToMode "locked"; }
         bind "Alt m" {
@@ -91,10 +129,7 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
         bind "Alt l" { Write 27 108; SwitchToMode "locked"; }
         bind "Alt n" { Write 27 110; SwitchToMode "locked"; }
         bind "Alt z" { Write 27 122; SwitchToMode "locked"; }
-        bind "Alt m" {
-            Run "zsh" "-fc" "source ~/.config/zellij/pane-action.zsh monitor" { background true; };
-            SwitchToMode "locked";
-        }
+        bind "Alt m" { Write 27 109; SwitchToMode "locked"; }
         bind "Tab" { ToggleTab; SwitchToMode "locked"; }
         bind "a" { ToggleSession; SwitchToMode "locked"; }
         bind "e" { EditScrollback; SwitchToMode "locked"; }
@@ -117,7 +152,7 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
         bind "L" "Alt Right" "Ctrl Right"  { Resize "Increase Right"; SwitchToMode "locked"; }
         bind "o" { FocusNextPane; SwitchToMode "locked"; }
         bind ";" { FocusLastPane; SwitchToMode "locked"; }
-        bind "z" { ToggleFocusFullscreen; SwitchToMode "locked"; }
+        bind "z" { ToggleFocusNoUiFullscreen; SwitchToMode "locked"; }
         bind "x" {
             Run "zsh" "-fc" "source ~/.config/zellij/pane-action.zsh pane" { background true; };
             SwitchToMode "locked";
@@ -129,7 +164,7 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
         bind "Alt 1" { ApplyTiledSwapLayout "vertical"; SwitchToMode "locked"; }
         bind "Alt 2" { ApplyTiledSwapLayout "horizontal"; SwitchToMode "locked"; }
 
-        bind "c" { NewTab; SwitchToMode "locked"; }
+        bind "c" { NewTab { layout "compact"; }; SwitchToMode "locked"; }
         bind "n" { GoToNextTab; SwitchToMode "locked"; }
         bind "p" { GoToPreviousTab; SwitchToMode "locked"; }
         bind "," { SwitchToMode "renametab"; TabNameInput 0; }
@@ -167,7 +202,7 @@ keybinds preset="unlock-first" unlock="Ctrl g" {
             SwitchToMode "locked";
         }
         bind "?" "/" {
-            Run "zsh" "-fc" "exec less -i ~/.config/zellij/GUIDE.md" { floating true; close_on_exit true; };
+            Run "zsh" "-fc" "exec less -i ~/.config/zellij/GUIDE.md" { floating true; close_on_exit true; width "85%"; height "85%"; x "7%"; y "7%"; };
             SwitchToMode "locked";
         }
         bind "r" {

@@ -2,6 +2,8 @@
 
 打开 Kitty 后先进入普通 Zsh。**输入 `zellij` 并回车**即可启动新会话。也可以直接输入 `zp` 选择项目，或输入 `zai` 打开当前项目的 AI 工作区。首次安装见 [README.md](README.md)。
 
+首次使用双栏时，在外层 Zsh 执行 `zellij -n authorize`，确认插件路径和权限。zjstatus 请求读取、修改会话状态及运行命令。信任该插件才按 `y`，拒绝按 `n`。按 `Ctrl+g → Ctrl+q` 退出授权会话，再开新会话。若普通布局的栏里只看到 `/n)`，用 `Ctrl+a → d` 分离后再走这一步。详见 [插件授权](README.md#插件授权)。
+
 进入 Zellij 后，按 `Ctrl+a → ?` 随时打开本页，输入 `/分屏` 后按 `Enter` 搜索，`n` 找下一处，`q` 关闭帮助。
 
 **按键读法**：`+` 表示同时按，`→` 表示松开再按。例如 `Ctrl+a → c` 是按住 Ctrl 点一下 a，两个键都松开，再按小写 c。按错前缀用 `Esc` 取消。看到 `LOCKED` 就可以正常打字。
@@ -32,7 +34,7 @@ Kitty 窗口
 
 ## Kitty 常用操作
 
-以下组合键直接按，不加 `Ctrl+a`。这套配置隐藏了 Kitty 自己的标签栏，日常开标签页用 Zellij 的 `Alt+n`。
+以下组合键直接按，不加 `Ctrl+a`。Kitty 自己的标签栏始终隐藏，桌面窗口按钮保留，外层 Zsh 可回滚 20000 行。日常在 Zellij 用 `Alt+n` 新建标签页。
 
 | 要做什么 | Kitty 快捷键 |
 | --- | --- |
@@ -45,16 +47,26 @@ Kitty 窗口
 
 在 Zellij 里查某个窗格的历史，优先用下面的 `Ctrl+a → [`。Kitty 的历史记录和各窗格的历史记录分开保存。
 
+## 看懂提示符和双栏
+
+- **普通 Zsh**：Starship 第一行显示 Linux、路径、Git 分支和改动。`!2` 表示修改了两个文件，`?1` 表示一个未跟踪文件。进入相应项目才显示语言版本；命令超过 2 秒显示耗时，失败显示红色退出码。第二行 `❯` 后输入命令。
+- **顶部**：Dragon 主题用苔绿色编号和暗金色名称突出当前标签；其他标签只显示编号，`•` 表示有提醒。`Alt+数字` 可直达。最多列出五个，`‹1` 表示左边还有一个。`Ctrl+a → ,` 修改标签名。单窗格默认隐藏标题，分屏显示编号或应用名。
+- **底部**：`LOCKED` 正常输入，`TMUX` 等待前缀后的按键，`NORMAL` 是 `Ctrl+g` 解锁后的状态，`PANE` 是窗格模式。`FLOAT` 表示有浮窗，`FULL` 表示带栏全屏，`SYNC` 表示同步输入。右侧为会话名与上海时间，空间不足时优先保留模式。
+- **换色**：`term-theme dragon` 恢复默认的 Kanagawa Dragon，`term-theme night` 和 `term-theme mocha` 切到 Tokyo Night 和 Catppuccin Mocha。按 `Ctrl+Shift+F5` 重载 Kitty，重开开发工具。`zp` 会复用项目的旧布局，想保留原会话并试用新界面，可在外层 Zsh 运行 `zellij` 或 `zai -n`。
+- **调整背景**：在仓库根目录运行 `python3 kitty/shade.py --theme dragon --light 0.75` 可压暗右侧灰阶线稿，省略 `--light 0.75` 恢复默认亮度。其他主题使用 `--theme night` 或 `--theme mocha`。每次只生成所选主题的 PNG，始终保留原图。重载 Kitty 后查看。
+
 ## 打开项目
 
 在加载了本仓库脚本的 Zsh 提示符运行：
 
 ```zsh
-zp             # 在 ~/projects 里搜索，首次只开一个终端，Esc 取消
+zp             # 在 ~/projects 里搜索（标注 [running]/[exited] 并优先排序），Esc 取消
 zp --ai        # 首次创建时用 AI 布局
 zai            # 当前项目：左上 Neovim、左下 Shell，右侧 OpenCode
 zai firmware   # 单独的具名 AI 会话，之后用相同名称进入
 zai -n         # 强制创建额外的 AI 工作区
+zclean -n      # 预览待清理的已退出（EXITED）会话
+zclean         # 删除所有已退出会话，不影响运行中的会话
 ```
 
 `zp` 默认只列出 `~/projects` 下的一级目录。想换搜索位置，可以在 `~/.zshrc` 加载 `zellij.zsh` 之前写入 `export ZELLIJ_PROJECTS_DIR="$HOME/src"`，再新开窗口。
@@ -83,7 +95,7 @@ zai -n         # 强制创建额外的 AI 工作区
 | `Ctrl+a → \|` / `Ctrl+a → -` | 向右 / 向下分屏 |
 | `Alt+h/j/k/l` | 左、下、上、右切换焦点 |
 | `Alt+Shift+h/j/k/l` | 沿对应方向调整窗格大小 |
-| `Alt+z` | 放大当前窗格，再按恢复 |
+| `Alt+z` 或 `Ctrl+a → z` | 全屏时隐藏窗格标题和上下栏，再按恢复；需要带栏全屏时用 `Ctrl+g → p → f` |
 | `Alt+n` / `Ctrl+a → ,` | 新建标签页 / 重命名当前标签页，回车保存 |
 | `Alt+1` 至 `Alt+9` | 直接跳到第 1 至第 9 个标签页 |
 | `Ctrl+a → Tab` | 在最近两个标签页之间往返 |
@@ -104,7 +116,7 @@ zai -n         # 强制创建额外的 AI 工作区
 
 ### 快捷键被拦截时
 
-要把 `Ctrl+a` 传给当前程序，连续按两次 `Ctrl+a`。要把 `Alt+h/j/k/l/n/z/f` 传给 Zsh 或编辑器，先按 `Ctrl+a`，再按对应组合。`Ctrl+c` 直接按仍可中断前台命令；`Ctrl+a → Ctrl+c` 会新建会话。
+要把 `Ctrl+a` 传给当前程序，连续按两次 `Ctrl+a`。要把 `Alt+h/j/k/l/m/n/z/f` 传给 Zsh 或编辑器，先按 `Ctrl+a`，再按对应组合。`Ctrl+c` 直接按仍可中断前台命令；`Ctrl+a → Ctrl+c` 会新建会话。
 
 ## 快捷键对照：tmux → Zellij 0.46.1
 
@@ -125,8 +137,8 @@ zai -n         # 强制创建额外的 AI 工作区
 | `前缀 → x` / `&` | 同左 | ✅ 确认关闭当前窗格 / 标签页 |
 | `前缀 → !` | 同左 | ✅ 将当前窗格拆到新标签页 |
 | `前缀 → {` / `}` | 同左 | ⚠️ 按 Zellij 的窗格顺序向前 / 向后移动 |
-| `前缀 → Space` | 同左 | ⚠️ 循环当前布局提供的候选布局；自定义布局未定义候选时可能无变化 |
-| `前缀 → Alt+1` / `Alt+2` | 同左 | ⚠️ 选择 `vertical` / `horizontal`，需布局支持 |
+| `前缀 → Space` | 同左 | ⚠️ 循环当前布局提供的候选布局（`compact` 与 `ai.kdl` 均内置 `vertical`/`horizontal`/`stacked`） |
+| `前缀 → Alt+1` / `Alt+2` | 同左 | ⚠️ 选择 `vertical` / `horizontal` 布局 |
 | `前缀 → c` | 同左 | ✅ 在当前项目新建普通标签页 |
 | `前缀 → n` / `p` | 同左 | ✅ 下一个 / 上一个标签页 |
 | `Alt+1…9` | `Alt+1…9`，不要先按前缀 | ✅ 直达标签页。数字优先交给 Zellij，不再是 Zsh 数字参数 |
@@ -164,7 +176,7 @@ Neovim 的 `Ctrl+h/j/k/l` 保留给编辑器；切换 Zellij 窗格用前缀加�
 | `前缀 → (` / `)` | 同左 | ⚠️ 按访问历史后退 / 前进 |
 | `前缀 → 1…9、0` 移动窗口到第 1…10 个会话 | 同键打开会话管理器 | ❌ 不能搬移运行中的完整标签。用 `zp` 切换项目；原任务仍在原会话 |
 | `前缀 → <` / `>` 重排会话 | `前缀 → .` 修改名称中的编号 | ❌ 不自动交换编号，避免改动其他会话 |
-| `前缀 → N` 切换 OpenCode 提醒 | `Ctrl+g → o → u` 静音当前会话 | ❌ 只影响 Zellij 会话提醒，不控制 tmux 的 `@opencode_notify` |
+| `前缀 → N` 切换 OpenCode 提醒 | `Ctrl+g → p → v` 盯盘 / `Ctrl+g → o → u` 静音 | ⚠️ Kitty 的 `notify_on_cmd_finish` 仅在外层 Zsh 生效；Zellij 内部使用内置 `attention`（默认 10 秒长命令完成标记）和 `WatchPane`（`Ctrl+g → p → v`）提醒 |
 | `前缀 → r` 重载配置 | `前缀 → r` 运行配置检查 | ⚠️ Zellij 监听配置文件变动；检查退出后按 `Ctrl+c` 关闭已停止的检查窗格 |
 | `前缀 → ?` / `/` 查询按键 | 同左 | ⚠️ 在 `less` 浮窗中打开本说明；按 `/` 搜索、`q` 关闭 |
 | `前缀 → C` / `t` | 同左 | ⚠️ 打开 Zellij 设置 / 浮动日期时钟，时钟用 `q` 关闭 |
@@ -203,7 +215,7 @@ zellij attach 会话名
 
 将 `会话名` 替换为列表中的实际名称。分离可以保留正在运行的进程；重启电脑后恢复布局不等于恢复进程。
 
-重启电脑后，恢复的命令窗格可能显示 `Waiting to run`，按 `Enter` 重新运行或 `Esc` 回到 Shell。未保存的编辑器内容、运行中的程序内存不会随重启恢复。
+重启电脑后，恢复的命令窗格会保留最近 1000 行屏幕输出上下文，并可能显示 `Waiting to run`，按 `Enter` 重新运行或 `Esc` 回到 Shell。未保存的编辑器内容、运行中的程序内存不会随重启恢复。长期积累的已退出会话可用 `zclean -n` 预览并用 `zclean` 批量清理。
 
 ## 配置与排查
 

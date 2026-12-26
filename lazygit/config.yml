@@ -1,0 +1,15 @@
+# ANSI names follow Kitty's palette. term-theme updates the two selection fills.
+gui:
+  theme:
+    activeBorderColor: [green, bold]
+    inactiveBorderColor: [default]
+    searchingActiveBorderColor: [yellow, bold]
+    optionsTextColor: [blue]
+    selectedLineBgColor: ['#41463d']
+    inactiveViewSelectedLineBgColor: ['#282727']
+    cherryPickedCommitFgColor: [black]
+    cherryPickedCommitBgColor: [green]
+    markedBaseCommitFgColor: [black]
+    markedBaseCommitBgColor: [yellow]
+    unstagedChangesColor: [red]
+    defaultFgColor: [default]
